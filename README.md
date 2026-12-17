@@ -42,6 +42,20 @@ Lưu ý:
 - Font chữ tải từ Google Fonts; nếu công ty chặn thì game vẫn chạy, chỉ đổi sang font mặc định.
 - Server chỉ trả về `index.html`, không cho truy cập file nào khác trên máy bạn.
 
+### Tự bật server mỗi khi mở máy (chạy ngầm)
+
+Để khỏi phải mở cửa sổ mỗi ngày, cài server chạy ngầm, tự bật mỗi khi bạn đăng nhập máy. Không cần quyền Admin/sudo.
+
+- **Windows:** bấm đúp `autostart\install-windows.bat`. Script tạo một shortcut trong thư mục Startup của bạn và bật server luôn (không hiện cửa sổ). Gỡ: bấm đúp `autostart\uninstall-windows.bat`.
+- **macOS:** chạy `bash autostart/install-mac.sh` (dùng LaunchAgent, server bị tắt bất ngờ sẽ tự bật lại). Gỡ: `bash autostart/uninstall-mac.sh`. Nên để thư mục game ngoài Desktop/Documents/Downloads (ví dụ `~/horse-race-game`), vì macOS chặn chương trình chạy ngầm đọc các thư mục đó.
+
+Link để gửi cho mọi người nằm trong `autostart/server.log`. Lưu ý:
+
+- Chạy `start-lan.bat` một lần trước để bấm cho phép Windows Firewall, vì khi chạy ngầm có thể bạn không thấy hộp thoại hỏi.
+- Server bật sau khi bạn **đăng nhập**, không phải ngay lúc máy vừa khởi động. Khoá màn hình vẫn chạy, nhưng máy ngủ (sleep) thì mọi người không vào được.
+- Đang chạy ngầm rồi thì đừng mở thêm `start-lan.bat`, sẽ báo cổng 8080 đã bị dùng.
+- Nếu đổi chỗ thư mục game, gỡ rồi cài lại.
+
 ## Kỹ thuật
 
 Toàn bộ game nằm trong một file `index.html` (HTML + CSS + JavaScript thuần, vẽ bằng Canvas), không cần build hay cài đặt gì. Tên người chơi chỉ lưu trong trình duyệt của bạn (localStorage) và được hiển thị bằng `textContent`, không chèn HTML.
