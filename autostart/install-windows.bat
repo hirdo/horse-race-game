@@ -28,7 +28,7 @@ timeout /t 3 >nul
 
 echo.
 echo Da cai xong! Server dang chay ngam va se tu bat moi khi ban dang nhap may.
-echo Mo http://localhost:8080 de kiem tra. Link gui cho moi nguoi:
+echo Mo http://localhost:7101 de kiem tra. Link gui cho moi nguoi:
 echo.
 type "%~dp0server.log" 2>nul
 echo.

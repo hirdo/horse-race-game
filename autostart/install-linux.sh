@@ -9,7 +9,7 @@
 set -euo pipefail
 
 SERVICE="dua-ngua-server"
-PORT="${1:-8080}"
+PORT="${1:-7101}"
 GAME_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 NODE="$(command -v node || true)"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
