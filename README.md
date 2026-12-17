@@ -47,9 +47,10 @@ Lưu ý:
 Để khỏi phải mở cửa sổ mỗi ngày, cài server chạy ngầm, tự bật mỗi khi bạn đăng nhập máy. Không cần quyền Admin/sudo.
 
 - **Windows:** bấm đúp `autostart\install-windows.bat`. Script tạo một shortcut trong thư mục Startup của bạn và bật server luôn (không hiện cửa sổ). Gỡ: bấm đúp `autostart\uninstall-windows.bat`.
+- **Linux (systemd):** chạy `bash autostart/install-linux.sh` (hoặc `bash autostart/install-linux.sh 3000` để đổi cổng). Script cài một systemd user service, tự bật lại nếu server bị tắt, và bật *linger* để server chạy ngay khi máy khởi động, không cần đăng nhập. Xem trạng thái: `systemctl --user status dua-ngua-server`; xem log và link: `journalctl --user -u dua-ngua-server`. Gỡ: `bash autostart/uninstall-linux.sh`. Nếu máy khác không vào được, mở cổng tường lửa (ví dụ `sudo ufw allow 8080/tcp` hoặc `sudo firewall-cmd --add-port=8080/tcp --permanent && sudo firewall-cmd --reload`). Nếu đổi phiên bản Node (nvm) hoặc chuyển thư mục game, chạy lại script cài.
 - **macOS:** chạy `bash autostart/install-mac.sh` (dùng LaunchAgent, server bị tắt bất ngờ sẽ tự bật lại). Gỡ: `bash autostart/uninstall-mac.sh`. Nên để thư mục game ngoài Desktop/Documents/Downloads (ví dụ `~/horse-race-game`), vì macOS chặn chương trình chạy ngầm đọc các thư mục đó.
 
-Link để gửi cho mọi người nằm trong `autostart/server.log`. Lưu ý:
+Trên Windows/macOS, link để gửi cho mọi người nằm trong `autostart/server.log`. Trên Linux, xem bằng `journalctl` như trên hoặc chạy `hostname -I` rồi thêm `:8080`. Lưu ý:
 
 - Chạy `start-lan.bat` một lần trước để bấm cho phép Windows Firewall, vì khi chạy ngầm có thể bạn không thấy hộp thoại hỏi.
 - Server bật sau khi bạn **đăng nhập**, không phải ngay lúc máy vừa khởi động. Khoá màn hình vẫn chạy, nhưng máy ngủ (sleep) thì mọi người không vào được.
