@@ -42,6 +42,27 @@ Lưu ý:
 - Font chữ tải từ Google Fonts; nếu công ty chặn thì game vẫn chạy, chỉ đổi sang font mặc định.
 - Server chỉ trả về `index.html`, không cho truy cập file nào khác trên máy bạn.
 
+### Tự bật server mỗi khi mở máy (chạy ngầm)
+
+Để khỏi phải mở cửa sổ mỗi ngày, cài server chạy ngầm, tự bật mỗi khi bạn đăng nhập máy. Không cần quyền Admin/sudo.
+
+- **Windows:** bấm đúp `autostart\install-windows.bat`. Script tạo một shortcut trong thư mục Startup của bạn và bật server luôn (không hiện cửa sổ). Gỡ: bấm đúp `autostart\uninstall-windows.bat`.
+- **Linux (systemd):** chạy `bash autostart/install-linux.sh` (cổng mặc định 7101; đổi cổng: `bash autostart/install-linux.sh 3000`). Script sẽ:
+  - kiểm tra cổng còn trống, cài một systemd user service tự bật lại nếu server bị tắt;
+  - bật *linger* để server chạy ngay khi máy khởi động, không cần đăng nhập;
+  - nếu ufw hoặc firewalld đang bật, mở cổng cho các dải mạng nội bộ (10.x, 172.16–31.x, 192.168.x) — sẽ hỏi mật khẩu sudo. Bỏ qua bước này: `NO_FIREWALL=1 bash autostart/install-linux.sh`;
+  - gọi thử server qua IP mạng nội bộ rồi in ra link để gửi mọi người.
+
+  Xem trạng thái: `systemctl --user status dua-ngua-server`; xem log: `journalctl --user -u dua-ngua-server`. Gỡ (đóng luôn cổng tường lửa): `bash autostart/uninstall-linux.sh`. Đổi phiên bản Node (nvm) hoặc chuyển thư mục game thì chạy lại script cài.
+- **macOS:** chạy `bash autostart/install-mac.sh` (dùng LaunchAgent, server bị tắt bất ngờ sẽ tự bật lại). Gỡ: `bash autostart/uninstall-mac.sh`. Nên để thư mục game ngoài Desktop/Documents/Downloads (ví dụ `~/horse-race-game`), vì macOS chặn chương trình chạy ngầm đọc các thư mục đó.
+
+Trên Windows/macOS, link để gửi cho mọi người nằm trong `autostart/server.log`. Trên Linux, xem bằng `journalctl` như trên hoặc chạy `hostname -I` rồi thêm `:7101`. Lưu ý:
+
+- Chạy `start-lan.bat` một lần trước để bấm cho phép Windows Firewall, vì khi chạy ngầm có thể bạn không thấy hộp thoại hỏi.
+- Server bật sau khi bạn **đăng nhập**, không phải ngay lúc máy vừa khởi động. Khoá màn hình vẫn chạy, nhưng máy ngủ (sleep) thì mọi người không vào được.
+- Đang chạy ngầm rồi thì đừng mở thêm `start-lan.bat`, sẽ báo cổng 7101 đã bị dùng.
+- Nếu đổi chỗ thư mục game, gỡ rồi cài lại.
+
 ## Kỹ thuật
 
 Toàn bộ game nằm trong một file `index.html` (HTML + CSS + JavaScript thuần, vẽ bằng Canvas), không cần build hay cài đặt gì. Tên người chơi chỉ lưu trong trình duyệt của bạn (localStorage) và được hiển thị bằng `textContent`, không chèn HTML.
