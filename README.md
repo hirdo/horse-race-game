@@ -21,6 +21,27 @@ Game đua ngựa vui nhộn chạy trên trình duyệt điện thoại. Nhập 
 - Nhạc nền điệu galop tự sáng tác. Cả trận là một bài: vào 200m cuối, giai điệu cũ được chồng thêm bass chạy, trống con, nhân đôi quãng tám, nhanh dần và dâng tông tới vạch đích. Khi quay chậm chỉ còn tiếng tim đập. Kèm hiệu ứng âm thanh và kèn chiến thắng, tất cả tổng hợp bằng Web Audio, có nút tắt.
 - Bục trao giải, bảng xếp hạng có thời gian và nút sao chép kết quả để gửi vào nhóm chat.
 
+## Chạy trên máy của bạn cho cả công ty dùng (mạng nội bộ)
+
+Khi mạng công ty chặn link Vercel, bạn có thể cho máy mình làm "server" để đồng nghiệp cùng mạng (cùng Wi‑Fi/LAN) vào chơi.
+
+1. Cài [Node.js](https://nodejs.org) (bản LTS) nếu máy chưa có.
+2. Tải repo về (`git clone` hoặc Code → Download ZIP rồi giải nén).
+3. Chạy server:
+   - **Windows:** bấm đúp `start-lan.bat`.
+   - **macOS/Linux:** mở Terminal trong thư mục này, chạy `node server.js`.
+4. Cửa sổ sẽ in ra địa chỉ dạng `http://192.168.x.x:8080`. Gửi link đó cho mọi người.
+5. Tắt server: nhấn `Ctrl+C` hoặc đóng cửa sổ.
+
+Lưu ý:
+
+- **Windows Firewall** sẽ hỏi lần đầu: chọn cho phép trên mạng **Private** (riêng). Nếu đã lỡ bấm chặn, vào *Windows Defender Firewall → Allow an app* và tích Node.js. Trên macOS bấm *Allow* khi được hỏi.
+- Muốn đổi cổng: `node server.js 3000` (hoặc `start-lan.bat 3000`).
+- Máy bạn phải bật và đang chạy server thì mọi người mới vào được. Địa chỉ IP có thể đổi khi bạn đổi mạng hoặc khởi động lại, khi đó gửi lại link mới.
+- Nếu bạn có máy nhiều card mạng (VPN, Docker...), server in ra nhiều địa chỉ; chọn địa chỉ cùng dải với mạng công ty (thường `192.168.x.x` hoặc `10.x.x.x`).
+- Font chữ tải từ Google Fonts; nếu công ty chặn thì game vẫn chạy, chỉ đổi sang font mặc định.
+- Server chỉ trả về `index.html`, không cho truy cập file nào khác trên máy bạn.
+
 ## Kỹ thuật
 
 Toàn bộ game nằm trong một file `index.html` (HTML + CSS + JavaScript thuần, vẽ bằng Canvas), không cần build hay cài đặt gì. Tên người chơi chỉ lưu trong trình duyệt của bạn (localStorage) và được hiển thị bằng `textContent`, không chèn HTML.
