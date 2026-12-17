@@ -30,7 +30,7 @@ Khi mạng công ty chặn link Vercel, bạn có thể cho máy mình làm "ser
 3. Chạy server:
    - **Windows:** bấm đúp `start-lan.bat`.
    - **macOS/Linux:** mở Terminal trong thư mục này, chạy `node server.js`.
-4. Cửa sổ sẽ in ra địa chỉ dạng `http://192.168.x.x:8080`. Gửi link đó cho mọi người.
+4. Cửa sổ sẽ in ra địa chỉ dạng `http://192.168.x.x:7101`. Gửi link đó cho mọi người.
 5. Tắt server: nhấn `Ctrl+C` hoặc đóng cửa sổ.
 
 Lưu ý:

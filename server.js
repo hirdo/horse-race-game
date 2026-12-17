@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Máy chủ nhỏ để chạy game trên máy của bạn cho cả công ty (cùng mạng nội bộ) truy cập.
-// Không cần cài thêm gì ngoài Node.js. Chạy:  node server.js   (hoặc  node server.js 8080)
+// Không cần cài thêm gì ngoài Node.js. Chạy:  node server.js   (hoặc  node server.js 7101)
 //
 // An toàn: chỉ phục vụ đúng các file trong danh sách ALLOWED bên dưới, không cho
 // đọc file nào khác trên máy (chặn kiểu tấn công ../../ ra ngoài thư mục).
@@ -12,7 +12,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const PORT = Number(process.argv[2] || process.env.PORT || 8080);
+const PORT = Number(process.argv[2] || process.env.PORT || 7101);
 const HOST = process.env.HOST || '0.0.0.0'; // 0.0.0.0 = cho máy khác trong mạng truy cập
 
 // Đường dẫn trên web -> file thật + kiểu nội dung. Muốn thêm file (ảnh, nhạc...) thì thêm vào đây.
