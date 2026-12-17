@@ -25,6 +25,7 @@ const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'X-Frame-Options': 'SAMEORIGIN',
+  'X-Dua-Ngua': '1', // để script cài đặt nhận ra đúng server game
 };
 
 const server = http.createServer((req, res) => {
