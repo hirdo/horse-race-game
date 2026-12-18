@@ -153,9 +153,11 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
 .log summary::after { content: '▾'; margin-left: 4px; transition: transform .15s; }
 .log:not([open]) summary::after { transform: rotate(-90deg); }
 .log summary span:first-child { flex: 1; }
+.log-hint { font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--silk); font-size: 12px; }
+.log[open] .log-hint { display: none; }
 .log-count { font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--moss); font-variant-numeric: tabular-nums; }
 .log-tools { display: flex; flex-direction: column; gap: 6px; padding: 0 16px 12px; font-size: 13px; color: var(--moss); font-weight: 600; }
-.log-tools select { height: 44px; padding: 0 12px; }
+.log-tools select { box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; }
 .log-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--turf-line); }
 .log-list li { display: grid; grid-template-columns: 52px 22px 1fr; gap: 6px 8px; align-items: baseline; padding: 9px 16px; }
 .log-list li + li { border-top: 1px solid rgba(45,107,73,.5); }
@@ -278,8 +280,8 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
         </div>
         <p class="hint" id="copyMsg" aria-live="polite"></p>
       </div>
-      <details class="log" id="logBox" open>
-        <summary><span>Nhật ký cuộc đua</span> <span class="log-count" id="logCount"></span></summary>
+      <details class="log" id="logBox">
+        <summary><span>Nhật ký cuộc đua</span> <span class="log-hint">bấm để xem</span> <span class="log-count" id="logCount"></span></summary>
         <div class="log-tools">
           <label for="logFilter">Xem diễn biến của</label>
           <select id="logFilter" class="field"></select>
@@ -1391,6 +1393,7 @@ function showResults() {
     li.append(rk, sw, nm, tm); board.append(li);
   });
   renderLogFilter(chosen);
+  $('#logBox').open = false; // mặc định thu gọn, bấm vào tiêu đề mới mở
   $('#copyMsg').textContent = '';
   show('result'); el.result.scrollTop = 0;
   confetti(R.mode === 'first' ? null : ['#ff6b7d', '#2b0007', '#f2f6ef']);
