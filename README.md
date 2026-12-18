@@ -5,7 +5,7 @@ Game đua ngựa vui nhộn chạy trên trình duyệt điện thoại. Nhập 
 ## Cách chơi
 
 1. Mở `index.html` bằng trình duyệt (hoặc link GitHub Pages khi đã bật).
-2. Nhập 2–12 tên người chơi (dán nhiều tên cách nhau bằng dấu phẩy cũng được).
+2. Nhập 2–20 tên người chơi (dán nhiều tên cách nhau bằng dấu phẩy cũng được).
 3. Chọn người được chọn là **người về nhất** hay **người về bét**, ghi nhiệm vụ hoặc chọn nhanh một gợi ý.
 4. Bấm **Vào chuồng xuất phát!** và hồi hộp theo dõi.
 
@@ -20,6 +20,8 @@ Game đua ngựa vui nhộn chạy trên trình duyệt điện thoại. Nhập 
 - Bình luận viên hài hước bằng tiếng Việt, quay chậm khi hai con ngựa kề vai nhau gần đích.
 - Nhạc nền điệu galop tự sáng tác. Cả trận là một bài: vào 200m cuối, giai điệu cũ được chồng thêm bass chạy, trống con, nhân đôi quãng tám, nhanh dần và dâng tông tới vạch đích. Khi quay chậm chỉ còn tiếng tim đập. Kèm hiệu ứng âm thanh và kèn chiến thắng, tất cả tổng hợp bằng Web Audio, có nút tắt.
 - Bục trao giải, bảng xếp hạng có thời gian và nút sao chép kết quả để gửi vào nhóm chat.
+- Nhật ký cuộc đua ở màn kết quả: ghi lại mọi diễn biến (đổi ngôi, tăng tốc, té, húc nhau, chướng ngại vật, thứ tự về đích) kèm giây và vị trí, lọc được theo từng người.
+- Hơn 80 biệt danh chiến mã vui nhộn, mỗi trận ưu tiên tên chưa dùng ở trận trước.
 
 ## Chạy trên máy của bạn cho cả công ty dùng (mạng nội bộ)
 
