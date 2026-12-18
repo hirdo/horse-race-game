@@ -147,6 +147,28 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
 .board .tm small { display: block; color: var(--moss); font-weight: 400; }
 .actions { display: flex; flex-direction: column; gap: 10px; }
 .actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.log { border: 1px solid var(--turf-line); border-radius: 16px; background: var(--turf-hi); overflow: hidden; }
+.log summary { padding: 14px 16px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; list-style: none; }
+.log summary::-webkit-details-marker { display: none; }
+.log summary::after { content: '▾'; margin-left: 4px; transition: transform .15s; }
+.log:not([open]) summary::after { transform: rotate(-90deg); }
+.log summary span:first-child { flex: 1; }
+.log-hint { font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--silk); font-size: 12px; }
+.log[open] .log-hint { display: none; }
+.log-count { font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--moss); font-variant-numeric: tabular-nums; }
+.log-tools { display: flex; flex-direction: column; gap: 6px; padding: 0 16px 12px; font-size: 13px; color: var(--moss); font-weight: 600; }
+.log-tools select { box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; }
+.log-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--turf-line); }
+.log-list li { display: grid; grid-template-columns: 52px 22px 1fr; gap: 6px 8px; align-items: baseline; padding: 9px 16px; }
+.log-list li + li { border-top: 1px solid rgba(45,107,73,.5); }
+.log-list .lt { font-variant-numeric: tabular-nums; color: var(--moss); font-size: 13px; text-align: right; }
+.log-list .li { text-align: center; }
+.log-list .lx { min-width: 0; overflow-wrap: anywhere; }
+.log-list .lx small { color: var(--moss); margin-left: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.log-list li.key { background: rgba(255,200,61,.08); }
+.log-list li.key .lx { font-weight: 800; }
+.log-list li.mine { box-shadow: inset 3px 0 0 var(--silk); }
+.log-empty { padding: 14px 16px; color: var(--moss); }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
 /* Điện thoại xoay ngang: gom HUD vào một dòng, thu gọn bình luận để đường đua cao hơn. */
@@ -180,9 +202,9 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
       </header>
 
       <form class="panel" id="setupForm" novalidate>
-        <label class="label" for="nameInput">Người chơi <span class="num" id="count">0/12</span></label>
+        <label class="label" for="nameInput">Người chơi <span class="num" id="count">0/20</span></label>
         <div class="add-row">
-          <input class="field" id="nameInput" type="text" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Nhập tên rồi bấm Thêm">
+          <input class="field" id="nameInput" type="text" maxlength="500" autocomplete="off" enterkeyhint="done" placeholder="Nhập tên rồi bấm Thêm">
           <button class="btn-add" id="addBtn" type="button">Thêm</button>
         </div>
         <p class="hint">Dán nhiều tên một lúc được, cách nhau bằng dấu phẩy.</p>
@@ -258,6 +280,14 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
         </div>
         <p class="hint" id="copyMsg" aria-live="polite"></p>
       </div>
+      <details class="log" id="logBox">
+        <summary><span>Nhật ký cuộc đua</span> <span class="log-hint">bấm để xem</span> <span class="log-count" id="logCount"></span></summary>
+        <div class="log-tools">
+          <label for="logFilter">Xem diễn biến của</label>
+          <select id="logFilter" class="field"></select>
+        </div>
+        <ol class="log-list" id="logList" aria-label="Nhật ký cuộc đua"></ol>
+      </details>
     </div>
   </section>
 </main>
@@ -287,12 +317,30 @@ const store = {
 /* =========================================================================
    Dữ liệu trò chơi
    ========================================================================= */
-const MIN_P = 2, MAX_P = 12;
+const MIN_P = 2, MAX_P = 20;
 const TRACK = 1000;   // chiều dài đường đua (mét)
 const BASE = 42;      // tốc độ chuẩn (m/s) → cuộc đua ~25–30 giây
-const COLORS = ['#ff5d73', '#ffc83d', '#4cc9f0', '#b388ff', '#ff9f1c', '#2ec4b6', '#f15bb5', '#9ef01a', '#ffffff', '#3a86ff', '#e76f51', '#c0c9d6'];
+const COLORS = ['#ff5d73', '#ffc83d', '#4cc9f0', '#b388ff', '#ff9f1c', '#2ec4b6', '#f15bb5', '#9ef01a', '#ffffff', '#3a86ff',
+  '#e76f51', '#c0c9d6', '#d62828', '#2b2d42', '#00f5d4', '#9b5de5', '#90be6d', '#577590', '#f9c6d0', '#8d6e63'];
 const COATS = [['#8b5a2b', '#4f3216'], ['#3b2a20', '#1a110b'], ['#c68642', '#7f5226'], ['#e9e2d4', '#a99d86'], ['#6b4f3a', '#3c2a1c'], ['#a0522d', '#5f2f17'], ['#555a60', '#2b2e31']];
-const NICKS = ['Tia Chớp', 'Bánh Bao', 'Gió Lốc', 'Rùa Thần', 'Xe Ôm', 'Trà Sữa', 'Sấm Sét', 'Bông Gòn', 'Mì Tôm', 'Tên Lửa', 'Cà Khịa', 'Hột Vịt Lộn', 'Chạy Bằng Niềm Tin', 'Cơm Tấm', 'Bò Bía', 'Lẩu Thái', 'Ngựa Ô Bất Ổn', 'Wifi Yếu', 'Deadline', 'Cà Phê Sữa Đá'];
+// Kho biệt danh chia theo chủ đề. Mỗi trận ưu tiên tên chưa dùng ở trận trước.
+const NICKS = [
+  // Đồ ăn thức uống
+  'Bánh Bao', 'Trà Sữa', 'Mì Tôm', 'Hột Vịt Lộn', 'Cơm Tấm', 'Bò Bía', 'Lẩu Thái', 'Cà Phê Sữa Đá', 'Bánh Tráng Trộn',
+  'Xôi Mặn', 'Bún Đậu Mắm Tôm', 'Chè Ba Màu', 'Phở Tái Lăn', 'Bánh Mì Pate', 'Gỏi Cuốn', 'Sinh Tố Bơ', 'Nem Chua Rán',
+  'Khô Gà Lá Chanh', 'Ốc Len Xào Dừa', 'Bắp Xào', 'Trà Đá Vỉa Hè', 'Bánh Xèo', 'Cà Phê Muối', 'Hủ Tiếu Gõ',
+  // Dân văn phòng
+  'Deadline', 'Wifi Yếu', 'Sếp Đang Nhìn', 'Họp Online', 'Pin 1%', 'Lag Nặng', 'Ctrl Z', 'Bug Chưa Fix', 'Mail Chưa Đọc',
+  'Thứ Hai Buồn', 'Lương Về', 'OT Tới Sáng', 'Quên Mật Khẩu', 'Deploy Thứ Sáu', 'Chốt Đơn', 'Nghỉ Phép',
+  // Thời tiết, thiên nhiên
+  'Tia Chớp', 'Gió Lốc', 'Sấm Sét', 'Bão Cấp 12', 'Mưa Rào', 'Nắng Sài Gòn', 'Sương Mù Đà Lạt', 'Cầu Vồng', 'Gió Lào',
+  // Xe cộ
+  'Xe Ôm', 'Tên Lửa', 'Xe Buýt 01', 'Xích Lô', 'Vespa Cổ', 'Máy Cày', 'Tàu Thống Nhất', 'Xe Đạp Điện', 'Phà Cát Lái',
+  // Tính cách
+  'Cà Khịa', 'Chạy Bằng Niềm Tin', 'Ngựa Ô Bất Ổn', 'Rùa Thần', 'Bông Gòn', 'Tấu Hài', 'Lầy Lội', 'Thánh Ngủ',
+  'Đẹp Trai Nhất Xóm', 'Hot Girl Trường Đua', 'Chúa Tể Về Bét', 'Vua Lì Đòn', 'Ông Hoàng Drama', 'Tổng Tài', 'Idol TikTok',
+  'Chân Ngắn', 'Bờm Xoăn', 'Hay Quên', 'Tự Tin Quá Mức', 'Thích Selfie', 'Ăn Hàng', 'Mê Karaoke', 'Ngựa Con Nhà Người Ta',
+];
 
 // Sự kiện ngẫu nhiên: mult = hệ số tốc độ, dur = thời gian (giây), w = trọng số xuất hiện.
 const EV = {
@@ -622,7 +670,11 @@ function resize() {
 window.addEventListener('resize', () => { if (!el.race.hidden) resize(); });
 
 function startRace() {
-  const nicks = shuffle(NICKS);
+  // Ưu tiên biệt danh chưa xuất hiện ở trận trước để mỗi trận một khác.
+  const lastNicks = new Set(store.get('hr.nicks', []));
+  const pool = shuffle(NICKS);
+  const nicks = pool.filter((k) => !lastNicks.has(k)).concat(pool.filter((k) => lastNicks.has(k)));
+  store.set('hr.nicks', nicks.slice(0, names.length));
   race = {
     horses: names.map((name, i) => ({
       i, name, nick: nicks[i % nicks.length], color: COLORS[i % COLORS.length], coat: pick(COATS),
@@ -633,7 +685,7 @@ function startRace() {
     mode, task: el.task.value.trim(), t: 0, state: 'countdown', cd: 3.6, fast: 1, slow: false,
     cam: { x: null, s: null }, view: store.get('hr.view', 'pack') === 'all' ? 'all' : 'pack', finishOrder: [], leader: null, cand: null, candT: 0, lastLeadSay: -10,
     half: false, final: false, photoSaid: false, filler: 6, clop: 0, endT: 0, shake: 0,
-    obstacles: [], obsT: rand(3, 4.5), bumpCool: rand(3, 5), fx: [],
+    obstacles: [], obsT: rand(3, 4.5), bumpCool: rand(3, 5), fx: [], log: [],
   };
   Say.reset(); el.say.textContent = 'Các chiến mã đang vào chuồng…';
   el.fastBtn.setAttribute('aria-pressed', 'false');
@@ -642,7 +694,9 @@ function startRace() {
   el.remain.textContent = `${TRACK}m`;
   buildMap();
   show('race'); resize(); renderView();
-  if (innerHeight > innerWidth && innerWidth < 600) showToast('Mẹo: xoay ngang điện thoại để xem rộng hơn. Chạm vào đường đua để đổi góc nhìn.', 4500);
+  const portrait = innerHeight > innerWidth;
+  if (names.length > 12 && !portrait && innerHeight < 520) showToast('Đông người quá, cầm dọc điện thoại sẽ dễ nhìn từng làn hơn.', 4500);
+  else if (names.length <= 12 && portrait && innerWidth < 600) showToast('Mẹo: xoay ngang điện thoại để xem rộng hơn. Chạm vào đường đua để đổi góc nhìn.', 4500);
   else showToast('Chạm vào đường đua để đổi góc nhìn.', 3000);
   Sound.stopMusic(); Sound.mood(0.3);
   cancelAnimationFrame(rafId); lastTs = 0; rafId = requestAnimationFrame(frame);
@@ -693,6 +747,21 @@ function frame(ts) {
   if (race && !el.race.hidden) rafId = requestAnimationFrame(frame);
 }
 
+/* ----- Nhật ký: ghi lại mọi diễn biến chính, xem lại ở màn kết quả ----- */
+const EV_LOG = {
+  boost: ['⚡', '{n} tăng tốc bất ngờ'], rocket: ['🥕', '{n} ăn cà rốt thần, phóng như tên lửa'],
+  nap: ['😴', '{n} ngủ gật giữa đường'], distracted: ['🦋', '{n} mải đuổi theo con bướm'],
+  backward: ['↩️', '{n} chạy ngược chiều một đoạn'],
+};
+const OBST_LOG = {
+  hurdle: ['🚧', '{n} vướng hàng rào, té chúi'], rock: ['🪨', '{n} vấp tảng đá, té chúi'],
+  banana: ['🍌', '{n} trượt vỏ chuối, lộn một vòng'], mud: ['🟤', '{n} lội vũng bùn, chạy chậm lại'],
+};
+function logEv(icon, text, who = []) {
+  const R = race; if (!R) return;
+  R.log.push({ t: R.t, icon, text, who: who.map((h) => h.i), x: who[0] ? Math.min(TRACK, Math.round(who[0].x)) : null });
+}
+
 function trigger(h) {
   let r = Math.random() * EV_TOTAL, type = 'boost';
   for (const [k, e] of Object.entries(EV)) { r -= e.w; if (r <= 0) { type = k; break; } }
@@ -700,6 +769,7 @@ function trigger(h) {
   h.ev = { type, t: e.dur };
   h.float = { text: e.float, t: 1.3 };
   if (e.sfx && Sound[e.sfx]) Sound[e.sfx]();
+  logEv(EV_LOG[type][0], fill(EV_LOG[type][1], h), [h]);
   if (Math.random() < 0.75) Say.push(fill(pick(LINES[type]), h), type === 'rocket' ? 2 : 1);
 }
 
@@ -708,6 +778,9 @@ function finish(h) {
   h.finished = true; h.ev = null; h.place = R.finishOrder.length + 1; h.time = R.t;
   R.finishOrder.push(h);
   const n = R.horses.length;
+  if (h.place === 1) logEv('🏆', `${h.name} về nhất (${h.time.toFixed(2)}s)`, [h]);
+  else if (h.place === n) logEv('🐢', `${h.name} về bét (${h.time.toFixed(2)}s)`, [h]);
+  else logEv('🏁', `${h.name} về thứ ${h.place} (${h.time.toFixed(2)}s)`, [h]);
   if (h.place === 1) {
     R.slow = false; R.shake = 0.4;
     Say.now(fill(pick(LINES.win), h, { k: h.nick }));
@@ -733,7 +806,7 @@ function update(dt) {
     for (const h of R.horses) h.phase += dt * 1.5;
     if (R.cd <= 0) {
       R.state = 'run'; Sound.beep(true); Sound.gun(); popCount('Chạy!');
-      Say.now(pick(LINES.start)); Sound.mood(0.3); Sound.startMusic(); requestWake();
+      Say.now(pick(LINES.start)); logEv('🔫', `Xuất phát! ${R.horses.length} chiến mã rời chuồng`); Sound.mood(0.3); Sound.startMusic(); requestWake();
     }
     return;
   }
@@ -766,7 +839,7 @@ function update(dt) {
     const rb = 1 + Math.min((lead - h.x) / 250, 0.12);
 
     h.cool -= sdt;
-    if (!h.ev && h.cool <= 0 && R.t > 2 && eventsOn && h.x < TRACK * 0.97 && Math.random() < 0.1 * sdt) trigger(h);
+    if (!h.ev && h.cool <= 0 && R.t > 2 && eventsOn && h.x < TRACK * 0.97 && Math.random() < 0.1 * Math.min(1, 12 / n) * sdt) trigger(h);
     let em = 1;
     if (h.ev) { h.ev.t -= sdt; em = EV[h.ev.type].mult; if (h.ev.t <= 0) { h.ev = null; h.cool = rand(2, 4); } }
 
@@ -798,10 +871,11 @@ function update(dt) {
     R.candT += sdt;
     if (R.cand !== R.leader && R.candT > 0.8) {
       if (R.leader && R.t - R.lastLeadSay > 3) { Say.push(fill(pick(LINES.lead), top), 1); R.lastLeadSay = R.t; }
+      logEv('👑', R.leader ? `${top.name} vượt lên dẫn đầu` : `${top.name} dẫn đầu sau khi xuất phát`, [top]);
       R.leader = R.cand;
     }
-    if (!R.half && top.x > TRACK / 2) { R.half = true; Say.push(fill(pick(LINES.half), top, { b: un[un.length - 1].name }), 2); }
-    if (!R.final && top.x > TRACK - 200) { R.final = true; Say.push(pick(LINES.final), 2); Sound.mood(0.8); showBanner('NƯỚC RÚT!'); }
+    if (!R.half && top.x > TRACK / 2) { R.half = true; Say.push(fill(pick(LINES.half), top, { b: un[un.length - 1].name }), 2); logEv('🚩', `Qua nửa chặng: ${top.name} dẫn đầu, ${un[un.length - 1].name} đang bét`, [top, un[un.length - 1]]); }
+    if (!R.final && top.x > TRACK - 200) { R.final = true; Say.push(pick(LINES.final), 2); logEv('🔥', `Vào 200m cuối, ${top.name} đang dẫn đầu`, [top]); Sound.mood(0.8); showBanner('NƯỚC RÚT!'); }
   }
   R.filler -= dt;
   if (R.filler <= 0 && Say.idle() && un.length) {
@@ -815,6 +889,7 @@ function update(dt) {
   if (R.mode === 'last' && un.length === 2 && n > 2 && un[1].x > TRACK - 70 && un[0].x - un[1].x < 7) { wantSlow = true; pair = [un[0], un[1]]; }
   if (wantSlow && !R.photoSaid) {
     R.photoSaid = true; showBanner('SÁT NÚT!'); Sound.mood(1);
+    logEv('📸', `Sát nút giữa ${pair[0].name} và ${pair[1].name}, quay chậm`, pair);
     Say.now(fill(pick(R.mode === 'first' ? LINES.photoFirst : LINES.photoLast), null, { a: pair[0].name, b: pair[1].name }));
   }
   R.slow = wantSlow; Sound.slowmo(wantSlow);
@@ -854,6 +929,7 @@ function spawnObstacles(sdt, eventsOn, running, lead) {
   R.obstacles.push({ kind, lane: target.i, x, drop: 0.5, done: false, fade: 0 });
   Sound.drop();
   Say.push(fill(pick(LINES.obstacle), target, { o: OBST[kind].name }), 1);
+  logEv('⚠️', `Một ${OBST[kind].name} rơi xuống làn của ${target.name}`, [target]);
 }
 function crossObstacles(h, px) {
   for (const o of race.obstacles) {
@@ -863,6 +939,7 @@ function crossObstacles(h, px) {
       o.done = true; o.fade = 0; o.cleared = true;
       h.jump = { t: 0, dur: 0.55 }; Sound.hop();
       h.float = { text: 'Hự! Qua rồi!', t: 1.1 };
+      logEv('🦘', `${h.name} nhảy qua ${def.name} an toàn`, [h]);
       if (Math.random() < 0.6) Say.push(fill(pick(LINES.jumpOk), h, vars), 1);
     } else {
       o.done = true; o.fade = 1.6; // vật cản còn hiện thêm một lúc để thấy rõ vì sao ngựa té
@@ -870,6 +947,7 @@ function crossObstacles(h, px) {
       h.float = { text: { hurdle: 'Vướng hàng rào!', rock: 'Vấp đá!', banana: 'Trượt vỏ chuối!', mud: 'Dính bùn!' }[o.kind], t: 1.4 };
       const key = o.kind === 'mud' ? 'mud' : o.kind === 'banana' ? 'banana' : 'jumpFail';
       Say.push(fill(pick(LINES[key]), h, vars), 2);
+      logEv(OBST_LOG[o.kind][0], fill(OBST_LOG[o.kind][1], h), [h]);
       if (def.hit === 'stumble') race.shake = Math.max(race.shake, 0.2);
     }
   }
@@ -906,6 +984,7 @@ function moveTimers(h, sdt) {
       R.fx.push({ x: (h.x + b.x) / 2, laneF: h.i + sw.dir * 0.5, t: 0.6 });
       R.shake = Math.max(R.shake, 0.3);
       Say.now(fill(pick(LINES.bump), null, { a: h.name, b: b.name }));
+      logEv('💥', `${h.name} lấn làn húc ${b.name}, cả hai khựng lại`, [h, b]);
     }
     if (pr >= 1) h.swerve = null;
   }
@@ -992,7 +1071,7 @@ function draw() {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (R.shake > 0 && !reduceMotion) c.translate(rand(-3, 3) * R.shake * 2, rand(-3, 3) * R.shake * 2);
   const n = R.horses.length, t = performance.now() / 1000;
-  const standH = clamp(H * 0.13, 30, 70);
+  const standH = n > 12 ? clamp(H * 0.08, 20, 50) : clamp(H * 0.13, 30, 70);
   const avail = H - standH - clamp(H * 0.05, 12, 30) - 24;
   const laneH = Math.min(avail / n, 92);
   const y0 = standH + 22 + (avail - laneH * n) / 2;
@@ -1155,7 +1234,7 @@ function drawObstacle(c, x, y, laneH, o) {
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 function drawTag(c, x, y, k, h, laneH) {
-  const fs = Math.round(clamp(laneH * 0.27, 10, 14));
+  const fs = Math.round(clamp(laneH * 0.3, 8, 14));
   c.font = `800 ${fs}px ${BODY_FONT}`; c.textAlign = 'right'; c.textBaseline = 'middle';
   const label = h.name.length > 12 ? h.name.slice(0, 11) + '…' : h.name;
   const tw = c.measureText(label).width;
@@ -1313,10 +1392,48 @@ function showResults() {
     if (i > 0) { const g = document.createElement('small'); g.textContent = '+' + (h.time - t0).toFixed(2) + 's'; tm.append(g); }
     li.append(rk, sw, nm, tm); board.append(li);
   });
+  renderLogFilter(chosen);
+  $('#logBox').open = false; // mặc định thu gọn, bấm vào tiêu đề mới mở
   $('#copyMsg').textContent = '';
   show('result'); el.result.scrollTop = 0;
   confetti(R.mode === 'first' ? null : ['#ff6b7d', '#2b0007', '#f2f6ef']);
 }
+
+const KEY_ICONS = new Set(['🔫', '🏆', '🐢', '🚩', '🔥', '📸']);
+function renderLogFilter(chosen) {
+  const R = race, sel = $('#logFilter');
+  sel.replaceChildren();
+  const all = document.createElement('option'); all.value = 'all'; all.textContent = 'Tất cả mọi người'; sel.append(all);
+  R.finishOrder.forEach((h, i) => {
+    const o = document.createElement('option'); o.value = String(h.i);
+    o.textContent = `${i + 1}. ${h.name}${h === chosen ? ' (người được chọn)' : ''}`;
+    sel.append(o);
+  });
+  sel.value = 'all';
+  sel.dataset.chosen = String(chosen.i);
+  renderLog();
+}
+function renderLog() {
+  const R = race, sel = $('#logFilter'), list = $('#logList');
+  const f = sel.value, chosenI = Number(sel.dataset.chosen);
+  const rows = R.log.filter((e) => f === 'all' || e.who.includes(Number(f)));
+  list.replaceChildren();
+  if (!rows.length) {
+    const li = document.createElement('li'); li.className = 'log-empty'; li.textContent = 'Chiến mã này chạy êm ru, không có sự cố nào.'; list.append(li);
+  }
+  for (const e of rows) {
+    const li = document.createElement('li');
+    if (KEY_ICONS.has(e.icon)) li.classList.add('key');
+    if (f === 'all' && e.who.includes(chosenI)) li.classList.add('mine');
+    const t = document.createElement('span'); t.className = 'lt'; t.textContent = e.t.toFixed(1) + 's';
+    const ic = document.createElement('span'); ic.className = 'li'; ic.textContent = e.icon; ic.setAttribute('aria-hidden', 'true');
+    const tx = document.createElement('span'); tx.className = 'lx'; tx.textContent = e.text; // textContent: tên người chơi không bị hiểu thành HTML
+    if (e.x != null && e.x > 0 && e.x < TRACK) { const sm = document.createElement('small'); sm.textContent = `mét ${e.x}`; tx.append(sm); }
+    li.append(t, ic, tx); list.append(li);
+  }
+  $('#logCount').textContent = f === 'all' ? `${R.log.length} diễn biến` : `${rows.length}/${R.log.length} diễn biến`;
+}
+$('#logFilter').addEventListener('change', renderLog);
 
 function resultText() {
   const R = race, order = R.finishOrder;
