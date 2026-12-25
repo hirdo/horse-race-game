@@ -102,6 +102,15 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
 .dot { position: absolute; top: 3px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; border: 2px solid #0f2f1f; transition: none; }
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rp-tag { background: var(--rose); color: #2b0007; letter-spacing: .04em; }
+.rp-bar { display: flex; align-items: center; gap: 8px; padding-block: 8px; background: #0f2f1f; border-top: 1px solid var(--turf-line); }
+.rp-btn { flex: none; height: 38px; min-width: 42px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--turf-line); background: var(--turf-hi); font-weight: 800; font-size: 14px; }
+#rpPlay { display: grid; place-items: center; min-width: 46px; background: var(--silk); color: var(--silk-ink); border-color: var(--silk); font-size: 16px; }
+.rp-track { position: relative; flex: 1; min-width: 0; height: 38px; display: flex; align-items: center; }
+.rp-track input { position: relative; z-index: 1; width: 100%; margin: 0; background: transparent; accent-color: var(--silk); cursor: pointer; }
+.rp-marks { position: absolute; left: 8px; right: 8px; top: 3px; height: 9px; pointer-events: none; }
+.rp-marks i { position: absolute; top: 2px; width: 2px; height: 6px; margin-left: -1px; border-radius: 1px; background: var(--moss); opacity: .6; }
+.rp-marks i.key { top: 0; height: 9px; background: var(--silk); opacity: 1; }
 .cd { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font: 400 clamp(64px, 26vw, 140px)/1 var(--font-display); color: var(--silk); text-shadow: 0 6px 0 rgba(0,0,0,.35); }
 .cd.pop { animation: pop .7s ease-out both; }
 @keyframes pop { 0% { transform: scale(.3); opacity: 0 } 30% { transform: scale(1.1); opacity: 1 } 100% { transform: scale(1); opacity: 0 } }
@@ -146,6 +155,7 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
 .board .tm { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
 .board .tm small { display: block; color: var(--moss); font-weight: 400; }
 .actions { display: flex; flex-direction: column; gap: 10px; }
+.replay-btn { border-color: var(--silk); color: var(--silk); }
 .actions .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .log { border: 1px solid var(--turf-line); border-radius: 16px; background: var(--turf-hi); overflow: hidden; }
 .log summary { padding: 14px 16px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 13px; cursor: pointer; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; list-style: none; }
@@ -159,7 +169,9 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
 .log-tools { display: flex; flex-direction: column; gap: 6px; padding: 0 16px 12px; font-size: 13px; color: var(--moss); font-weight: 600; }
 .log-tools select { box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; }
 .log-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--turf-line); }
-.log-list li { display: grid; grid-template-columns: 52px 22px 1fr; gap: 6px 8px; align-items: baseline; padding: 9px 16px; }
+.log-list li { display: grid; grid-template-columns: 52px 22px 1fr auto; gap: 6px 8px; align-items: baseline; padding: 9px 12px 9px 16px; }
+.log-list .lgo { align-self: center; width: 34px; height: 30px; border-radius: 8px; border: 1px solid var(--turf-line); background: transparent; color: var(--silk); font-size: 12px; }
+.log-list .lgo:hover { background: var(--turf-line); }
 .log-list li + li { border-top: 1px solid rgba(45,107,73,.5); }
 .log-list .lt { font-variant-numeric: tabular-nums; color: var(--moss); font-size: 13px; text-align: right; }
 .log-list .li { text-align: center; }
@@ -178,6 +190,8 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
   .map { grid-column: auto; order: 1; margin-right: 18px; }
   .hud-btns { order: 2; }
   .caster { min-height: 0; padding-block: 6px; }
+  .rp-bar { padding-block: 4px; }
+  .rp-btn { height: 32px; }
   .mic { width: 30px; height: 30px; font-size: 10px; }
   .say { font-size: 13px; }
 }
@@ -237,6 +251,7 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
   <section id="race" class="screen race" hidden aria-label="Cuộc đua">
     <div class="hud pad">
       <div class="hud-row">
+        <span class="pill rp-tag" id="rpTag" hidden>XEM LẠI</span>
         <span class="pill" id="clock">0.0s</span>
         <span class="lead" id="leadTxt">Chuẩn bị…</span>
         <span class="remain" id="remain"></span>
@@ -254,6 +269,15 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
       <div class="toast" id="toast" hidden></div>
       <div class="cd" id="cd" aria-live="assertive"></div>
       <div class="banner" id="banner" hidden></div>
+    </div>
+    <div class="rp-bar pad" id="rpBar" hidden>
+      <button type="button" class="rp-btn" id="rpPlay" aria-label="Tạm dừng"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg></button>
+      <div class="rp-track">
+        <div class="rp-marks" id="rpMarks" aria-hidden="true"></div>
+        <input type="range" id="rpSeek" min="0" max="1000" step="1" value="0" aria-label="Tua cuộc đua">
+      </div>
+      <button type="button" class="rp-btn" id="rpSpeed" aria-label="Tốc độ phát">1x</button>
+      <button type="button" class="rp-btn" id="rpExit">Thoát</button>
     </div>
     <div class="caster pad">
       <span class="mic" aria-hidden="true">BLV</span>
@@ -274,6 +298,7 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
       <ol class="board" id="board" aria-label="Bảng xếp hạng"></ol>
       <div class="actions">
         <button type="button" class="cta" id="againBtn">Đua lại</button>
+        <button type="button" class="ghost replay-btn" id="replayBtn">▶ Xem lại cuộc đua</button>
         <div class="row">
           <button type="button" class="ghost" id="editBtn">Sửa danh sách</button>
           <button type="button" class="ghost" id="copyBtn">Sao chép kết quả</button>
@@ -285,6 +310,7 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
         <div class="log-tools">
           <label for="logFilter">Xem diễn biến của</label>
           <select id="logFilter" class="field"></select>
+          <span>Bấm ▶ ở mỗi dòng để xem lại đúng khoảnh khắc đó.</span>
         </div>
         <ol class="log-list" id="logList" aria-label="Nhật ký cuộc đua"></ol>
       </details>
@@ -546,6 +572,20 @@ const Sound = (() => {
   };
 })();
 
+// Ghi lại hiệu ứng âm thanh và trạng thái nhạc nền để phát lại y như lúc đua.
+const SFX_ORIG = {};
+['beep', 'gun', 'boing', 'whoosh', 'snore', 'thud', 'splash', 'drop', 'hop', 'tweet', 'fanfare', 'sad', 'crash'].forEach((name) => {
+  const f = Sound[name]; SFX_ORIG[name] = f;
+  Sound[name] = (...args) => { recEvent('sfx', [name, args]); return f(...args); };
+});
+{
+  const startMusic = Sound.startMusic, stopMusic = Sound.stopMusic, stretch = Sound.stretch;
+  const live = () => race && race.rec && race.rec.on && !replay.active;
+  Sound.startMusic = () => { if (live()) race.rec.music = true; return startMusic(); };
+  Sound.stopMusic = () => { if (live()) race.rec.music = false; return stopMusic(); };
+  Sound.stretch = (rem) => { if (live()) race.rec.rem = rem; return stretch(rem); };
+}
+
 /* =========================================================================
    Màn hình nhập tên
    ========================================================================= */
@@ -565,6 +605,7 @@ const el = {
   stage: $('#stage'), cv: $('#trackCv'), cd: $('#cd'), banner: $('#banner'), say: $('#say'),
   fastBtn: $('#fastBtn'), muteBtn: $('#muteBtn'), viewBtn: $('#viewBtn'), fsBtn: $('#fsBtn'), toast: $('#toast'),
   taskClear: $('#taskClear'), presets: $('#presets'),
+  rpTag: $('#rpTag'), rpBar: $('#rpBar'), rpPlay: $('#rpPlay'), rpSeek: $('#rpSeek'), rpSpeed: $('#rpSpeed'), rpExit: $('#rpExit'), rpMarks: $('#rpMarks'),
 };
 el.task.value = String(store.get('hr.task', '')).slice(0, 60);
 el.sound.checked = soundOn;
@@ -644,7 +685,7 @@ $('#setupForm').addEventListener('submit', (e) => {
 const Say = {
   q: [], t: 0,
   reset() { this.q = []; this.t = 0; },
-  show(text) { el.say.textContent = text; el.say.classList.remove('in'); void el.say.offsetWidth; el.say.classList.add('in'); },
+  show(text) { recEvent('say', text); showSay(text); },
   push(text, pri = 1) {
     if (this.q.length > 2) this.q = this.q.filter((m) => m.pri >= 2); // bỏ bớt câu ít quan trọng để không bị trễ
     this.q.push({ text, pri }); this.q.sort((a, b) => b.pri - a.pri);
@@ -653,6 +694,185 @@ const Say = {
   idle() { return this.t <= 0 && this.q.length === 0; },
   update(dt) { this.t -= dt; if (this.t <= 0 && this.q.length) { this.show(this.q.shift().text); this.t = 1.9; } },
 };
+
+function showSay(text) { el.say.textContent = text; el.say.classList.remove('in'); void el.say.offsetWidth; el.say.classList.add('in'); }
+
+/* =========================================================================
+   Ghi hình cuộc đua để xem lại (replay)
+   Không mô phỏng lại (vì mọi thứ ngẫu nhiên) mà chụp trạng thái ~30 lần mỗi giây:
+   vị trí, dáng chạy, sự kiện, chướng ngại vật, cùng dòng thời gian bình luận và âm thanh.
+   Thời gian ghi (pt) đã khử nút tua x2 nên xem lại ở 1x đúng nhịp thật, còn quay chậm vẫn giữ.
+   ========================================================================= */
+const REC_FPS = 30, REC_MAX = 6000, REC_STRIDE = 7;
+function recEvent(kind, a) {
+  const R = race;
+  if (!R || !R.rec || !R.rec.on || replay.active || R.state === 'countdown') return;
+  R.rec.events.push({ pt: R.rec.pt, kind, a });
+}
+function recFrame(dt) {
+  const R = race, rc = R && R.rec;
+  if (!rc || !rc.on || R.state === 'countdown') return;
+  const F = rc.frames;
+  if (F.length) rc.pt += dt * (R.state === 'done' ? 1 : R.fast);
+  if (F.length && rc.pt - F[F.length - 1].pt < 1 / REC_FPS) return;
+  if (F.length >= REC_MAX) return;
+  const num = new Float32Array(R.horses.length * REC_STRIDE), ev = [], fl = [];
+  R.horses.forEach((h, j) => {
+    const o = j * REC_STRIDE;
+    num[o] = h.x; num[o + 1] = h.phase; num[o + 2] = h.yOff || 0; num[o + 3] = h.v;
+    num[o + 4] = h.jump ? h.jump.t : -1; num[o + 5] = h.jump ? h.jump.dur : 0; num[o + 6] = h.finished ? h.place : 0;
+    if (h.ev) ev.push([j, h.ev.type, h.ev.t, h.ev.cause || null]);
+    if (h.float) fl.push([j, h.float.text, h.float.t]);
+  });
+  F.push({
+    pt: rc.pt, t: R.t, num, ev, fl,
+    obs: R.obstacles.filter((o) => !(o.done && o.fade <= 0 && !o.cleared)).map((o) => ({ ...o })),
+    fx: R.fx.map((f) => ({ ...f })), shake: R.shake, slow: R.slow, final: R.final,
+    leader: R.leader ? R.leader.i : -1, state: R.state, music: rc.music, rem: rc.rem,
+  });
+}
+
+const replay = { active: false, playing: false, ended: false, speed: 1, pt: 0, raf: 0, last: 0, R: null, clop: 0, musicOn: false, dragging: false, scroll: 0 };
+const RP_SPEEDS = [1, 2, 0.5];
+const recFrames = () => (race && race.rec ? race.rec.frames : []);
+const rpEnd = () => { const F = recFrames(); return F.length ? F[F.length - 1].pt : 0; };
+function frameAt(pt) { // khung cuối cùng có pt <= thời điểm cần xem
+  const F = recFrames(); let lo = 0, hi = F.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (F[mid].pt <= pt) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+function ptForT(t) { // đổi giây trong nhật ký (thời gian đua) sang mốc trên dòng thời gian xem lại
+  const F = recFrames(); let lo = 0, hi = F.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (F[mid].t < t) lo = mid + 1; else hi = mid; }
+  return F.length ? F[lo].pt : 0;
+}
+function canReplay() { return recFrames().length > 1; }
+
+function openReplay(atPt = 0) {
+  if (!canReplay()) return;
+  const R = race;
+  replay.R = {
+    horses: R.horses.map((h) => ({ i: h.i, name: h.name, nick: h.nick, color: h.color, coat: h.coat, x: 0, v: 0, phase: 0, yOff: 0, ev: null, float: null, jump: null, finished: false, place: 0 })),
+    obstacles: [], fx: [], cam: { x: null, s: null }, view: R.view, state: 'run', shake: 0, slow: false, final: false,
+    leader: null, finishOrder: [], mode: R.mode, t: 0,
+  };
+  replay.scroll = el.result.scrollTop;
+  replay.active = true; replay.speed = 1; replay.last = 0; replay.clop = 0; replay.musicOn = false;
+  el.rpSpeed.textContent = '1x';
+  el.rpTag.hidden = false; el.rpBar.hidden = false; el.fastBtn.hidden = true; el.toast.hidden = true;
+  el.leadTxt.textContent = '';
+  buildMarks();
+  show('race'); resize(); renderView();
+  seekReplay(atPt);
+  playReplay(true);
+  cancelAnimationFrame(replay.raf); replay.raf = requestAnimationFrame(rpTick);
+}
+function closeReplay() {
+  if (!replay.active) return;
+  playReplay(false);
+  replay.active = false; cancelAnimationFrame(replay.raf);
+  Sound.slowmo(false);
+  el.rpTag.hidden = true; el.rpBar.hidden = true; el.fastBtn.hidden = false; el.banner.hidden = true;
+  show('result'); el.result.scrollTop = replay.scroll;
+}
+function playReplay(on) {
+  if (on && replay.pt >= rpEnd() - 0.01) seekReplay(0);
+  replay.playing = on; replay.ended = false;
+  if (on) { Sound.init(); Sound.setOn(soundOn); requestWake(); }
+  else stopRpMusic();
+  renderRpPlay();
+}
+// Biểu tượng vẽ bằng SVG cố định (không phụ thuộc phông chữ của máy có ký tự ⏸ hay không).
+const RP_ICON = {
+  pause: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1" fill="currentColor"/></svg>',
+  play: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
+  again: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z" fill="currentColor"/></svg>',
+};
+function renderRpPlay() {
+  el.rpPlay.innerHTML = RP_ICON[replay.playing ? 'pause' : replay.ended ? 'again' : 'play'];
+  el.rpPlay.setAttribute('aria-label', replay.playing ? 'Tạm dừng' : replay.ended ? 'Xem lại từ đầu' : 'Phát');
+}
+function stopRpMusic() { if (replay.musicOn) { Sound.stopMusic(); replay.musicOn = false; } }
+function seekReplay(pt) {
+  replay.pt = clamp(pt, 0, rpEnd());
+  replay.R.cam.x = null; replay.R.cam.s = null; // nhảy thẳng tới chỗ mới, không lia máy từ chỗ cũ
+  let say = null;
+  for (const e of race.rec.events) { if (e.pt > replay.pt) break; if (e.kind === 'say') say = e.a; }
+  showSay(say || 'Các chiến mã đang vào chuồng…');
+  el.banner.hidden = true;
+  stopRpMusic();
+  if (replay.ended) { replay.ended = false; renderRpPlay(); }
+}
+function applyFrame(pt) {
+  const F = recFrames(), RP = replay.R;
+  const i = frameAt(pt), a = F[i], b = F[Math.min(i + 1, F.length - 1)];
+  const k = b.pt > a.pt ? clamp((pt - a.pt) / (b.pt - a.pt), 0, 1) : 0;
+  const A = a.num, B = b.num, lerp = (o) => A[o] + (B[o] - A[o]) * k;
+  RP.horses.forEach((h, j) => {
+    const o = j * REC_STRIDE;
+    h.x = lerp(o); h.phase = lerp(o + 1); h.yOff = lerp(o + 2); h.v = A[o + 3];
+    h.jump = A[o + 4] >= 0 ? { t: B[o + 4] >= 0 ? lerp(o + 4) : A[o + 4], dur: A[o + 5] } : null;
+    h.place = A[o + 6]; h.finished = h.place > 0;
+    h.ev = null; h.float = null;
+  });
+  // Nội suy cả thời gian sự kiện để pha lộn vòng, té ngã mượt khi xem chậm.
+  const bev = new Map(b.ev.map((e) => [e[0], e])), bfl = new Map(b.fl.map((e) => [e[0], e]));
+  for (const [j, type, t, cause] of a.ev) { const e2 = bev.get(j); RP.horses[j].ev = { type, t: e2 && e2[1] === type ? t + (e2[2] - t) * k : t, cause }; }
+  for (const [j, text, t] of a.fl) { const e2 = bfl.get(j); RP.horses[j].float = { text, t: e2 && e2[1] === text ? t + (e2[2] - t) * k : t }; }
+  RP.obstacles = a.obs; RP.fx = a.fx; RP.shake = a.shake; RP.slow = a.slow; RP.final = a.final;
+  RP.leader = a.leader >= 0 ? RP.horses[a.leader] : null;
+  RP.state = a.state === 'done' ? 'done' : 'run';
+  RP.finishOrder = RP.horses.filter((h) => h.finished).sort((x, y) => x.place - y.place);
+  RP.t = a.t + (b.t - a.t) * k;
+  return a;
+}
+function rpEvents(from, to) {
+  for (const e of race.rec.events) {
+    if (e.pt < from) continue;
+    if (e.pt >= to) break;
+    if (e.kind === 'say') showSay(e.a);
+    else if (e.kind === 'banner') showBanner(e.a);
+    else if (e.kind === 'pop') popCount(e.a);
+    else if (e.kind === 'sfx' && replay.speed <= 2) { const f = SFX_ORIG[e.a[0]]; if (f) f(...e.a[1]); }
+  }
+}
+function rpSound(fr, dt) {
+  if (!replay.playing) return;
+  replay.clop -= dt * replay.speed;
+  if (replay.clop <= 0) { replay.clop = 0.14; if (replay.R.horses.some((h) => !h.finished && h.v > 5)) Sound.clop(); }
+  if (fr.music && !replay.musicOn) { Sound.startMusic(); replay.musicOn = true; }
+  else if (!fr.music && replay.musicOn) stopRpMusic();
+  if (replay.musicOn) { Sound.stretch(fr.rem); Sound.slowmo(fr.slow); }
+}
+function rpTick(ts) {
+  if (!replay.active) return;
+  const dt = replay.last ? Math.min(0.05, (ts - replay.last) / 1000) : 0;
+  replay.last = ts;
+  const end = rpEnd();
+  if (replay.playing) {
+    const prev = replay.pt;
+    replay.pt = Math.min(end, replay.pt + dt * replay.speed);
+    rpEvents(prev, replay.pt === end ? end + 1 : replay.pt);
+    if (replay.pt >= end) { replay.playing = false; replay.ended = true; stopRpMusic(); renderRpPlay(); }
+  }
+  const fr = applyFrame(replay.pt);
+  rpSound(fr, dt);
+  updateCam(dt, replay.R); draw(replay.R);
+  updateHud(replay.R.horses.filter((h) => !h.finished).sort((a, b) => b.x - a.x), replay.R);
+  if (!replay.dragging) el.rpSeek.value = String(Math.round(end ? replay.pt / end * 1000 : 0));
+  replay.raf = requestAnimationFrame(rpTick);
+}
+function buildMarks() {
+  const end = rpEnd(); el.rpMarks.replaceChildren();
+  if (!end) return;
+  for (const e of race.log) {
+    const m = document.createElement('i');
+    if (KEY_ICONS.has(e.icon)) m.className = 'key';
+    m.style.left = (clamp(ptForT(e.t) / end, 0, 1) * 100).toFixed(2) + '%';
+    m.title = `${e.t.toFixed(1)}s · ${e.text}`;
+    el.rpMarks.append(m);
+  }
+}
 
 /* =========================================================================
    Cuộc đua
@@ -686,6 +906,7 @@ function startRace() {
     cam: { x: null, s: null }, view: store.get('hr.view', 'pack') === 'all' ? 'all' : 'pack', finishOrder: [], leader: null, cand: null, candT: 0, lastLeadSay: -10,
     half: false, final: false, photoSaid: false, filler: 6, clop: 0, endT: 0, shake: 0,
     obstacles: [], obsT: rand(3, 4.5), bumpCool: rand(3, 5), fx: [], log: [],
+    rec: { frames: [], events: [], pt: 0, on: true, music: false, rem: 9999 },
   };
   Say.reset(); el.say.textContent = 'Các chiến mã đang vào chuồng…';
   el.fastBtn.setAttribute('aria-pressed', 'false');
@@ -718,11 +939,17 @@ el.muteBtn.addEventListener('click', () => {
 });
 
 function renderView() {
-  const all = race && race.view === 'all';
+  const V = replay.active ? replay.R : race;
+  const all = V && V.view === 'all';
   el.viewBtn.setAttribute('aria-pressed', String(all));
   el.viewBtn.textContent = all ? 'Bám sát' : 'Toàn cảnh';
 }
-function toggleView() { if (!race) return; race.view = race.view === 'all' ? 'pack' : 'all'; store.set('hr.view', race.view); renderView(); }
+function toggleView() {
+  const V = replay.active ? replay.R : race; if (!V) return;
+  V.view = V.view === 'all' ? 'pack' : 'all'; store.set('hr.view', V.view);
+  if (replay.active) race.view = V.view;
+  renderView();
+}
 el.viewBtn.addEventListener('click', toggleView);
 el.cv.addEventListener('click', toggleView);
 
@@ -743,7 +970,7 @@ function showToast(t, ms) { el.toast.textContent = t; el.toast.hidden = false; c
 function frame(ts) {
   const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0;
   lastTs = ts;
-  update(dt); draw();
+  update(dt); recFrame(dt); draw();
   if (race && !el.race.hidden) rafId = requestAnimationFrame(frame);
 }
 
@@ -998,8 +1225,8 @@ function moveTimers(h, sdt) {
   if (h.jump) { h.jump.t += sdt; if (h.jump.t >= h.jump.dur) h.jump = null; }
 }
 
-function updateCam(dt) {
-  const R = race; if (!W) return;
+function updateCam(dt, R = race) {
+  if (!R || !W) return;
   const xs = R.horses.map((h) => Math.min(h.x, TRACK + 30));
   const lead = Math.max(...xs), last = Math.min(...xs);
   // Chỉ thu phóng theo chiều ngang nên ngựa không bị méo. Khung hình luôn chứa cả đoàn,
@@ -1029,8 +1256,7 @@ function buildMap() {
     el.map.append(d); return d;
   });
 }
-function updateHud(un) {
-  const R = race;
+function updateHud(un, R = race) {
   el.clock.textContent = R.t.toFixed(1) + 's';
   if (R.finishOrder.length && R.mode === 'first') {
     el.leadTxt.replaceChildren('🏆 ', bold(R.finishOrder[0].name));
@@ -1045,9 +1271,10 @@ function updateHud(un) {
 }
 const bold = (t) => { const b = document.createElement('b'); b.textContent = t; return b; };
 
-function popCount(t) { el.cd.textContent = t; el.cd.classList.remove('pop'); void el.cd.offsetWidth; el.cd.classList.add('pop'); }
+function popCount(t) { recEvent('pop', t); el.cd.textContent = t; el.cd.classList.remove('pop'); void el.cd.offsetWidth; el.cd.classList.add('pop'); }
 let bannerTimer = 0;
 function showBanner(t) {
+  recEvent('banner', t);
   el.banner.textContent = t; el.banner.hidden = false;
   el.banner.classList.remove('go'); void el.banner.offsetWidth; el.banner.classList.add('go');
   clearTimeout(bannerTimer); bannerTimer = setTimeout(() => { el.banner.hidden = true; }, 1700);
@@ -1065,8 +1292,8 @@ const CROWD = ['#ff5d73', '#ffc83d', '#4cc9f0', '#f2f6ef', '#b388ff', '#ff9f1c',
 const BOARDS = ['TRÀ SỮA FULL TOPPING', 'BÁNH MÌ 24H', 'NGỰA GỖ ĐỒNG GIÁ', 'CƠM TẤM CỔNG TRƯỜNG', 'CÀ PHÊ MUỐI'];
 const BODY_FONT = '"Be Vietnam Pro", system-ui, sans-serif';
 
-function draw() {
-  const R = race; if (!R || !W) return;
+function draw(R = race) {
+  if (!R || !W) return;
   const c = ctx;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (R.shake > 0 && !reduceMotion) c.translate(rand(-3, 3) * R.shake * 2, rand(-3, 3) * R.shake * 2);
@@ -1356,7 +1583,7 @@ function drawHorse(c, x, y, k, h) {
    Kết quả
    ========================================================================= */
 function showResults() {
-  const R = race; cancelAnimationFrame(rafId); Sound.stopMusic(); Sound.slowmo(false);
+  const R = race; R.rec.on = false; cancelAnimationFrame(rafId); Sound.stopMusic(); Sound.slowmo(false);
   const order = R.finishOrder;
   const chosen = R.mode === 'first' ? order[0] : order[order.length - 1];
   const v = $('#verdict');
@@ -1429,7 +1656,10 @@ function renderLog() {
     const ic = document.createElement('span'); ic.className = 'li'; ic.textContent = e.icon; ic.setAttribute('aria-hidden', 'true');
     const tx = document.createElement('span'); tx.className = 'lx'; tx.textContent = e.text; // textContent: tên người chơi không bị hiểu thành HTML
     if (e.x != null && e.x > 0 && e.x < TRACK) { const sm = document.createElement('small'); sm.textContent = `mét ${e.x}`; tx.append(sm); }
-    li.append(t, ic, tx); list.append(li);
+    const go = document.createElement('button'); go.type = 'button'; go.className = 'lgo'; go.textContent = '▶';
+    go.setAttribute('aria-label', `Xem lại lúc ${e.t.toFixed(1)} giây`);
+    go.addEventListener('click', () => openReplay(ptForT(e.t) - 1.5));
+    li.append(t, ic, tx, go); list.append(li);
   }
   $('#logCount').textContent = f === 'all' ? `${R.log.length} diễn biến` : `${rows.length}/${R.log.length} diễn biến`;
 }
@@ -1445,6 +1675,24 @@ function resultText() {
 }
 
 $('#againBtn').addEventListener('click', () => { Sound.init(); startRace(); });
+$('#replayBtn').addEventListener('click', () => openReplay(0));
+el.rpPlay.addEventListener('click', () => playReplay(!replay.playing));
+el.rpExit.addEventListener('click', closeReplay);
+el.rpSpeed.addEventListener('click', () => {
+  replay.speed = RP_SPEEDS[(RP_SPEEDS.indexOf(replay.speed) + 1) % RP_SPEEDS.length];
+  el.rpSpeed.textContent = replay.speed + 'x';
+});
+el.rpSeek.addEventListener('input', () => { if (replay.active) seekReplay(rpEnd() * Number(el.rpSeek.value) / 1000); });
+el.rpSeek.addEventListener('pointerdown', () => { replay.dragging = true; });
+window.addEventListener('pointerup', () => { replay.dragging = false; });
+document.addEventListener('keydown', (e) => {
+  if (!replay.active) return;
+  if (e.key === 'Escape') { closeReplay(); return; }
+  if (e.target.closest('button, input, select')) return; // để nút và thanh tua tự xử lý phím của chúng
+  if (e.key === ' ') { e.preventDefault(); playReplay(!replay.playing); }
+  else if (e.key === 'ArrowRight') seekReplay(replay.pt + 3);
+  else if (e.key === 'ArrowLeft') seekReplay(replay.pt - 3);
+});
 $('#editBtn').addEventListener('click', () => { Sound.stopMusic(); show('setup'); renderChips(); });
 $('#copyBtn').addEventListener('click', async () => {
   const msg = $('#copyMsg');
