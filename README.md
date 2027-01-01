@@ -23,6 +23,8 @@ Game đua ngựa vui nhộn chạy trên trình duyệt điện thoại. Nhập 
 - **Xem lại (replay)** cuộc đua vừa xong ở màn kết quả: phát/dừng, kéo thanh tua (có vạch đánh dấu các diễn biến), tốc độ 0.5x/1x/2x, có cả bình luận và âm thanh. Bấm ▶ ở một dòng nhật ký để nhảy tới đúng khoảnh khắc đó. Phím tắt: Space phát/dừng, ←/→ tua 3 giây, Esc thoát.
 - Nhật ký cuộc đua ở màn kết quả: ghi lại mọi diễn biến (đổi ngôi, tăng tốc, té, húc nhau, chướng ngại vật, thứ tự về đích) kèm giây và vị trí, lọc được theo từng người.
 - Hơn 80 biệt danh chiến mã vui nhộn, mỗi trận ưu tiên tên chưa dùng ở trận trước.
+- **Kết quả các lần trước**: 5 lần đua gần nhất (giờ đua, người được chọn, nhiệm vụ, bảng xếp hạng) được lưu trong trình duyệt, xem ở màn hình nhập tên và màn kết quả, sao chép lại được. Không cần tài khoản. Lịch sử gắn với từng máy và từng địa chỉ trang (link GitHub Pages và link mạng nội bộ là hai lịch sử riêng); chế độ ẩn danh sẽ không giữ lại. Xem lại (replay) chỉ có cho cuộc đua vừa xong.
+- Logo con ngựa (`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`) hiện trên tab trình duyệt và khi "Thêm vào màn hình chính" trên điện thoại.
 
 ## Chạy trên máy của bạn cho cả công ty dùng (mạng nội bộ)
 
@@ -43,7 +45,7 @@ Lưu ý:
 - Máy bạn phải bật và đang chạy server thì mọi người mới vào được. Địa chỉ IP có thể đổi khi bạn đổi mạng hoặc khởi động lại, khi đó gửi lại link mới.
 - Nếu bạn có máy nhiều card mạng (VPN, Docker...), server in ra nhiều địa chỉ; chọn địa chỉ cùng dải với mạng công ty (thường `192.168.x.x` hoặc `10.x.x.x`).
 - Font chữ tải từ Google Fonts; nếu công ty chặn thì game vẫn chạy, chỉ đổi sang font mặc định.
-- Server chỉ trả về `index.html`, không cho truy cập file nào khác trên máy bạn.
+- Server chỉ trả về `index.html` và các file logo, không cho truy cập file nào khác trên máy bạn.
 
 ### Tự bật server mỗi khi mở máy (chạy ngầm)
 

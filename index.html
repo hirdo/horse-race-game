@@ -6,6 +6,10 @@
 <!-- A:HEAD -->
 <title>Đua Ngựa Định Mệnh</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#17402b">
 <meta name="description" content="Nhập tên cả nhóm, thả ngựa ra đường đua và để số phận chọn ra người được chọn.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -181,6 +185,31 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
 .log-list li.key .lx { font-weight: 800; }
 .log-list li.mine { box-shadow: inset 3px 0 0 var(--silk); }
 .log-empty { padding: 14px 16px; color: var(--moss); }
+/* Lịch sử: mỗi lần đua là một dòng gập/mở được, bên trong là bảng xếp hạng gọn. */
+.hist-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--turf-line); }
+.hist-list > li + li { border-top: 1px solid rgba(45,107,73,.5); }
+.log.hist-item { border: 0; border-radius: 0; background: transparent; }
+.hist-item summary { padding: 12px 16px; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; align-items: center; }
+.hist-item summary::after { color: var(--moss); }
+.hist-item .hw { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hist-item .hd { color: var(--moss); font-size: 12px; font-variant-numeric: tabular-nums; }
+.hist-item .hd b { color: var(--silk); font-weight: 800; }
+.hist-item .hc { font-weight: 800; overflow-wrap: anywhere; }
+.hist-item .hc.last { color: var(--rose); }
+.hist-item .ht { color: var(--moss); font-size: 13px; overflow-wrap: anywhere; }
+.hist-body { padding: 0 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+.hist-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.hist-rank li { display: grid; grid-template-columns: 26px 10px 1fr auto; gap: 8px; align-items: center; padding: 3px 0; }
+.hist-rank li.chosen { font-weight: 800; color: var(--silk); }
+.hist-rank li.chosen.last { color: var(--rose); }
+.hist-rank .rk { text-align: right; font-variant-numeric: tabular-nums; color: var(--moss); }
+.hist-rank .sw { width: 10px; height: 10px; border-radius: 50%; }
+.hist-rank .nm { min-width: 0; overflow-wrap: anywhere; }
+.hist-rank .nm small { color: var(--moss); font-weight: 400; margin-left: 6px; }
+.hist-rank .tm { font-variant-numeric: tabular-nums; color: var(--moss); font-size: 13px; }
+.hist-body .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.hist-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--turf-line); font-size: 13px; color: var(--moss); }
+.hist-foot .linkbtn { color: var(--rose); flex: none; }
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
 /* Điện thoại xoay ngang: gom HUD vào một dòng, thu gọn bình luận để đường đua cao hơn. */
@@ -244,6 +273,12 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
         <p class="err" id="err" role="alert"></p>
         <button class="cta" id="startBtn" type="submit">Vào chuồng xuất phát!</button>
       </form>
+
+      <details class="log hist" id="histSetup" hidden>
+        <summary><span>Kết quả các lần trước</span> <span class="log-hint"></span> <span class="log-count"></span></summary>
+        <ol class="hist-list" aria-label="Kết quả các lần đua trước"></ol>
+        <div class="hist-foot"><span>Chỉ lưu trên trình duyệt của máy này.</span> <button type="button" class="linkbtn hist-clear">Xoá lịch sử</button></div>
+      </details>
     </div>
   </section>
 
@@ -313,6 +348,11 @@ fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: colu
           <span>Bấm ▶ ở mỗi dòng để xem lại đúng khoảnh khắc đó.</span>
         </div>
         <ol class="log-list" id="logList" aria-label="Nhật ký cuộc đua"></ol>
+      </details>
+      <details class="log hist" id="histResult" hidden>
+        <summary><span>Các lần đua gần đây</span> <span class="log-hint"></span> <span class="log-count"></span></summary>
+        <ol class="hist-list" aria-label="Kết quả các lần đua gần đây"></ol>
+        <div class="hist-foot"><span>Chỉ lưu trên trình duyệt của máy này.</span> <button type="button" class="linkbtn hist-clear">Xoá lịch sử</button></div>
       </details>
     </div>
   </section>
@@ -1620,6 +1660,7 @@ function showResults() {
     li.append(rk, sw, nm, tm); board.append(li);
   });
   renderLogFilter(chosen);
+  History.add(R, chosen);
   $('#logBox').open = false; // mặc định thu gọn, bấm vào tiêu đề mới mở
   $('#copyMsg').textContent = '';
   show('result'); el.result.scrollTop = 0;
@@ -1665,14 +1706,106 @@ function renderLog() {
 }
 $('#logFilter').addEventListener('change', renderLog);
 
-function resultText() {
-  const R = race, order = R.finishOrder;
+// Dùng chung cho cuộc đua vừa xong và các lần trong lịch sử (cùng dạng { mode, task, order[] }).
+function resultText(R = race, at = 0) {
+  const order = R.finishOrder || R.order;
   const chosen = R.mode === 'first' ? order[0] : order[order.length - 1];
-  const lines = ['🏇 Kết quả Đua Ngựa Định Mệnh', ...order.map((h, i) => `${i + 1}. ${h.name} (${h.nick}) ${h.time.toFixed(2)}s`), ''];
+  const head = '🏇 Kết quả Đua Ngựa Định Mệnh' + (at ? ` (${fmtWhen(at)})` : '');
+  const lines = [head, ...order.map((h, i) => `${i + 1}. ${h.name} (${h.nick}) ${h.time.toFixed(2)}s`), ''];
   lines.push(`👉 Người được chọn (${R.mode === 'first' ? 'về nhất' : 'về bét'}): ${chosen.name}`);
   if (R.task) lines.push(`📌 Nhiệm vụ: ${R.task}`);
   return lines.join('\n');
 }
+
+/* ----- Lịch sử: 5 lần đua gần nhất, lưu trong localStorage của trình duyệt (không cần tài khoản) ----- */
+const pad2 = (n) => String(n).padStart(2, '0');
+function fmtWhen(ms) {
+  const d = new Date(ms), now = new Date();
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 86400000);
+  const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  if (diff === 0) return `Hôm nay, ${hm}`;
+  if (diff === 1) return `Hôm qua, ${hm}`;
+  const dm = `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+  return `${dm}${d.getFullYear() !== now.getFullYear() ? '/' + d.getFullYear() : ''}, ${hm}`;
+}
+const History = (() => {
+  const KEY = 'hr.history', MAX = 5;
+  const str = (v, n) => String(v ?? '').slice(0, n);
+  // Dữ liệu đọc từ localStorage có thể hỏng hoặc bị sửa tay, nên kiểm tra và cắt gọn từng trường.
+  function clean(e) {
+    if (!e || typeof e !== 'object' || !Array.isArray(e.order) || e.order.length < 1) return null;
+    const order = e.order.slice(0, MAX_P).map((h) => ({
+      name: str(h && h.name, 24), nick: str(h && h.nick, 40),
+      color: /^#[0-9a-f]{6}$/i.test(h && h.color) ? h.color : '#a7c6b0',
+      time: Number.isFinite(h && h.time) ? h.time : 0,
+    }));
+    const at = Number(e.at);
+    return { at: Number.isFinite(at) ? at : 0, mode: e.mode === 'last' ? 'last' : 'first', task: str(e.task, 60), order };
+  }
+  let list = (Array.isArray(store.get(KEY, [])) ? store.get(KEY, []) : []).map(clean).filter(Boolean).slice(0, MAX);
+  let lastAt = 0; // mốc của cuộc đua vừa xong, để đánh dấu "Vừa xong"
+
+  function add(R) {
+    lastAt = Date.now();
+    const e = { at: lastAt, mode: R.mode, task: R.task || '', order: R.finishOrder.map((h) => ({ name: h.name, nick: h.nick, color: h.color, time: +h.time.toFixed(2) })) };
+    list = [clean(e), ...list].slice(0, MAX);
+    store.set(KEY, list); render();
+  }
+  function clear() { list = []; store.set(KEY, list); render(); }
+
+  function item(e) {
+    const chosen = e.mode === 'first' ? e.order[0] : e.order[e.order.length - 1];
+    const li = document.createElement('li');
+    const d = document.createElement('details'); d.className = 'log hist-item';
+    const sm = document.createElement('summary');
+    const w = document.createElement('span'); w.className = 'hw';
+    const when = document.createElement('span'); when.className = 'hd'; when.textContent = fmtWhen(e.at) + ` · ${e.order.length} người`;
+    if (e.at === lastAt) { const b = document.createElement('b'); b.textContent = ' · Vừa xong'; when.append(b); }
+    const who = document.createElement('span'); who.className = 'hc' + (e.mode === 'last' ? ' last' : '');
+    who.textContent = `${e.mode === 'first' ? '🏆 Về nhất' : '🐢 Về bét'}: ${chosen.name}`; // textContent: tên không bị hiểu thành HTML
+    w.append(when, who);
+    if (e.task) { const t = document.createElement('span'); t.className = 'ht'; t.textContent = `Nhiệm vụ: ${e.task}`; w.append(t); }
+    sm.append(w); d.append(sm);
+
+    const body = document.createElement('div'); body.className = 'hist-body';
+    const ol = document.createElement('ol'); ol.className = 'hist-rank'; ol.setAttribute('aria-label', 'Bảng xếp hạng');
+    e.order.forEach((h, i) => {
+      const r = document.createElement('li');
+      if (h === chosen) r.className = 'chosen' + (e.mode === 'last' ? ' last' : '');
+      const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = i + 1;
+      const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = h.color;
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = h.name;
+      if (h.nick) { const k = document.createElement('small'); k.textContent = h.nick; nm.append(k); }
+      const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = h.time.toFixed(2) + 's';
+      r.append(rk, sw, nm, tm); ol.append(r);
+    });
+    const row = document.createElement('div'); row.className = 'row';
+    const cp = document.createElement('button'); cp.type = 'button'; cp.className = 'linkbtn'; cp.textContent = 'Sao chép kết quả này';
+    const msg = document.createElement('span'); msg.setAttribute('aria-live', 'polite'); msg.style.color = 'var(--moss)';
+    cp.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(resultText(e, e.at)); msg.textContent = 'Đã sao chép!'; }
+      catch { msg.textContent = 'Trình duyệt không cho sao chép tự động.'; }
+    });
+    row.append(cp, msg);
+    body.append(ol, row); d.append(body); li.append(d);
+    return li;
+  }
+  function render() {
+    for (const box of [$('#histSetup'), $('#histResult')]) {
+      box.hidden = !list.length;
+      box.querySelector('.log-count').textContent = `${list.length}/${MAX}`;
+      const latest = list[0];
+      box.querySelector('.log-hint').textContent = latest
+        ? `Lần gần nhất: ${latest.mode === 'first' ? latest.order[0].name : latest.order[latest.order.length - 1].name}` : '';
+      const ol = box.querySelector('.hist-list'); ol.replaceChildren(...list.map(item));
+    }
+  }
+  document.querySelectorAll('.hist-clear').forEach((b) => b.addEventListener('click', () => {
+    if (confirm('Xoá hết kết quả các lần đua trước trên máy này?')) clear();
+  }));
+  return { add, render };
+})();
 
 $('#againBtn').addEventListener('click', () => { Sound.init(); startRace(); });
 $('#replayBtn').addEventListener('click', () => openReplay(0));
@@ -1746,7 +1879,7 @@ function confetti(palette) {
   requestAnimationFrame(loop);
 })();
 
-renderChips(); renderMode(); renderTask();
+renderChips(); renderMode(); renderTask(); History.render();
 })();
 </script>
 <!-- /A:BODY -->
