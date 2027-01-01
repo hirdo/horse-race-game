@@ -1,9 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#17402b"/>
-  <path d="M0 50h64v14H0z" fill="#b97a45"/>
-  <path d="M0 50h64" stroke="#f2f6ef" stroke-width="2"/>
-  <path d="M27 12 16 19l5 3-10 8 6 2-9 9 6 2-7 9 6 1-5 8h10L24 18z" fill="#ff5d73"/>
-  <path d="M15 64C14 46 17 28 26 17L27 6l6 8c7 2 13 8 19 16 4 5 5 10 0 13-4 2-8 0-13-3-3 5-4 14-3 24z" fill="#ffc83d"/>
-  <circle cx="37" cy="24" r="2.6" fill="#2a1e00"/>
-  <circle cx="49.5" cy="37" r="1.5" fill="#2a1e00"/>
+  <defs><clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <rect width="64" height="64" fill="#ffc83d"/>
+    <rect y="50" width="64" height="14" fill="#17402b"/>
+    <g fill="#2a1e00"><rect x="50" y="0" width="7" height="7"/><rect x="57" y="7" width="7" height="7"/><rect x="50" y="14" width="7" height="7"/><rect x="57" y="21" width="7" height="7"/><rect x="50" y="28" width="7" height="7"/><rect x="57" y="35" width="7" height="7"/><rect x="50" y="42" width="7" height="8"/></g>
+    <g fill="#fff"><rect x="57" y="0" width="7" height="7"/><rect x="50" y="7" width="7" height="7"/><rect x="57" y="14" width="7" height="7"/><rect x="50" y="21" width="7" height="7"/><rect x="57" y="28" width="7" height="7"/><rect x="50" y="35" width="7" height="7"/><rect x="57" y="42" width="7" height="8"/></g>
+    <g transform="translate(25 38) scale(0.98)">
+<path d="M-14.8 -4Q-24 -2.463 -24 7.137" fill="none" stroke="#4f3216" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="matrix(1 0 0 1 0 0.946)"/>
+<path d="M-10.4 0.8L-6.49 6.951L-5.058 12.778" fill="none" stroke="#4f3216" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="matrix(1 0 0 1 0 0.946)"/>
+<path d="M10.8 0.8L6.89 6.951L5.241 12.72" fill="none" stroke="#4f3216" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="matrix(1 0 0 1 0 0.946)"/>
+<g transform="matrix(1 0 0 1 0 0.946)"><ellipse cx="0" cy="-1.6" rx="16" ry="6.8" transform="rotate(0 0 -1.6)" fill="#8b5a2b"/></g>
+<path d="M8 -5.6L16.8 -17.6L22 -16L15.2 0Z" fill="#8b5a2b" transform="matrix(1 0 0 1 0 0.946)"/>
+<g transform="matrix(0.878 0.479 -0.479 0.878 23.2 -15.054)"><ellipse cx="1.6" cy="0" rx="6" ry="2.8" transform="rotate(0 1.6 0)" fill="#8b5a2b"/></g>
+<path d="M18 -18.4L19.2 -23.2L21.2 -18.4" fill="#8b5a2b" transform="matrix(1 0 0 1 0 0.946)"/>
+<path d="M17.6 -18.8L10 -6.8" fill="none" stroke="#4f3216" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="matrix(1 0 0 1 0 0.946)"/>
+<g transform="matrix(1 0 0 1 0 0.946)"><circle cx="24" cy="-17.2" r="0.8" fill="#111"/></g>
+<path d="M-12 0.8L-8.139 6.993L-8.469 12.984" fill="none" stroke="#8b5a2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="matrix(1 0 0 1 0 0.946)"/>
+<path d="M12 0.8L8.139 6.993L4.988 12.099" fill="none" stroke="#8b5a2b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" transform="matrix(1 0 0 1 0 0.946)"/>
+<rect x="-6.800000000000001" y="-8" width="12.8" height="8.4" rx="1.6" fill="#ff5d73" transform="matrix(1 0 0 1 0 0.946)"/>
+<g transform="matrix(1 0 0 1 0 0.946)"><ellipse cx="-0.8" cy="-8.8" rx="3.6" ry="2" transform="rotate(0 -0.8 -8.8)" fill="#f4f1e8"/></g>
+<g transform="matrix(0.732 0.682 -0.682 0.732 1.6 -11.854)"><ellipse cx="0" cy="0" rx="2.6" ry="4.8" transform="rotate(0 0 0)" fill="#ff5d73"/></g>
+<path d="M4 -14.8L12.8 -12" fill="none" stroke="#ff5d73" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="matrix(1 0 0 1 0 0.946)"/>
+<g transform="matrix(1 0 0 1 0 0.946)"><circle cx="6.8" cy="-17.6" r="1.8" fill="#f1c27d"/></g>
+<path d="M3.8 -18.8A2.2 2.2 0 0 1 8.2 -18.8Z" fill="#ff5d73" transform="matrix(1 0 0 1 0 0.946)"/>
+    </g>
+  </g>
 </svg>
