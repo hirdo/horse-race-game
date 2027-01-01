@@ -19,6 +19,9 @@ const HOST = process.env.HOST || '0.0.0.0'; // 0.0.0.0 = cho máy khác trong m�
 const ALLOWED = {
   '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
   '/index.html': { file: 'index.html', type: 'text/html; charset=utf-8' },
+  '/favicon.svg': { file: 'favicon.svg', type: 'image/svg+xml' },
+  '/favicon.ico': { file: 'favicon.ico', type: 'image/x-icon' },
+  '/apple-touch-icon.png': { file: 'apple-touch-icon.png', type: 'image/png' },
 };
 
 const SECURITY_HEADERS = {
